@@ -1,140 +1,177 @@
-SmartDocs Invoice Tool: Padma Priya
+# The Invoice That Almost Got Paid: Padma Priya Challa
 
-The problem, in my words
+## The problem, in my words
 
-The council accounts team receives supplier invoices in PDF format. Manually checking invoice details and identifying duplicate invoices can take time and may lead to errors.
+The city council's accounts team receives many supplier invoices every week in PDF format. Manually entering invoice details can lead to mistakes, missing information and duplicate payments.
 
-I built a simple web application that allows a user to upload a PDF invoice, extract its text and check whether its invoice number may be a duplicate. It also identifies invoices that need human review when an invoice number cannot be found.
+I built a small web application called **SmartDocs Invoice Tool** to help clerks extract important invoice information and identify possible problems before processing payments.
 
-Questions I asked (and the answers), and questions I’d still ask
+The application extracts vendor details, invoice numbers, invoice dates, due dates, line items, GST and invoice totals. It also checks for duplicate invoices and compares the calculated amount with the invoice total.
 
-Questions I would ask the council
+The aim is to reduce manual data entry and help clerks identify invoices that require further verification.
 
-* Which invoice formats do you receive from suppliers?
-* Which invoice details are most important to extract?
-* How should duplicate invoices be identified?
-* What should happen when invoice information is missing or unclear?
-* Should a clerk verify the invoice before it is approved for payment?
-* Do you receive scanned invoices as well as digital PDFs?
+## Questions I asked (and the answers), and questions I'd still ask
 
-These questions would help me understand the council’s actual requirements. I would confirm the answers with the accounts team before developing a complete solution.
+### Questions I would ask the council
 
-Assumptions I made
+1. What invoice formats do suppliers normally submit?
+2. Are invoices mostly digital PDFs or scanned documents?
+3. Which invoice fields are mandatory before an invoice can be processed?
+4. How should duplicate invoices be identified?
+5. Should invoices with missing information automatically go for human review?
+6. Are there any specific security or data privacy requirements?
+7. Who has the final authority to approve an invoice?
 
-* The application accepts PDF invoices.
-* Invoice numbers are used for basic duplicate checking.
-* If an invoice number cannot be identified, the invoice should be marked for human review.
-* The application displays the extracted invoice text for the user to check.
-* A clerk makes the final decision about invoice approval.
-* This is a basic prototype that can be improved based on user feedback.
+### Answers and information available
 
-What I built and how to run it
+The challenge explains that the council receives PDF invoices and scans, that manual data entry causes mistakes, and that duplicate payments are a concern.
 
-I built a basic web application using Python and Flask.
+However, it does not specify exact invoice formats, approval rules or security requirements.
 
-Features
+### Questions I would still ask
 
-* Upload PDF invoices through a web page.
-* Extract text from PDF files using PyPDF.
-* Display the extracted invoice text.
-* Identify invoice numbers using Python regular expressions.
-* Check whether an invoice number has already been uploaded during the current application session.
-* Display one of three statuses:
-    * New Invoice
-    * Possible Duplicate
-    * Needs Human Review
+I would clarify the accepted invoice formats, supported currencies, tax rules, duplicate detection requirements and the council's approval process before using the tool in a real payment workflow.
 
-Technologies used
+## Assumptions I made
 
-* Python
-* Flask
-* PyPDF
-* HTML
-* Regular Expressions
+1. The application accepts PDF invoices.
+2. Invoices contain identifiable fields such as vendor name, invoice number, dates and totals.
+3. Different invoices may have different layouts.
+4. Duplicate invoices should be flagged for human review.
+5. Missing information or incorrect totals should not be treated as safe.
+6. A clerk must verify the extracted information before payment.
+7. OCR can help read scanned PDF documents, but extracted information may still contain errors.
+8. The current version uses rule-based extraction and OCR rather than a dedicated AI extraction model.
 
-How to run the application
+## What I built and how to run it
 
-1. Install the required packages
+### Technologies used
 
-pip install flask pypdf
+- Python
+- Flask
+- PyPDF
+- SQLite
+- Regular Expressions
+- Pytesseract
+- Pypdfium2
+- Tesseract OCR
 
-2. Run the application
+### Features implemented
 
+- PDF invoice upload.
+- Vendor name extraction.
+- Invoice number extraction.
+- Invoice date and due date extraction.
+- Line-item extraction for supported invoice layouts.
+- Subtotal calculation.
+- GST and total extraction.
+- Invoice total validation.
+- Duplicate PDF detection using SHA-256 hashing.
+- Duplicate invoice number checking using SQLite.
+- Human review status for missing details, duplicate invoices and total mismatches.
+- OCR support for scanned PDF pages.
+
+### How to run the application
+
+**Step 1: Install the required Python packages**
+
+```bash
+pip install flask pypdf pytesseract pypdfium2
+```
+
+**Step 2: Install Tesseract OCR**
+
+Install the Tesseract OCR application separately and ensure it is available in the system PATH.
+
+**Step 3: Run the application**
+
+Save the Python code as `app.py` and run:
+
+```bash
 python app.py
+```
 
-3. Open the application in your browser
+**Step 4: Open the application**
 
-http://127.0.0.1:5000/
+Visit:
 
-4. Upload a PDF invoice
+```text
+http://127.0.0.1:5000
+```
 
-Select a PDF invoice and click the upload button to view the extracted text and invoice status.
+Upload a PDF invoice to view the extracted information and validation results.
 
-How I checked it works
+### Design choices
 
-I tested the application using five invoice PDF files to check PDF text extraction, invoice number identification and duplicate detection.
+I used Flask because it provides a simple way to create a small web application.
 
-Test 1: Normal invoice
+SQLite stores invoice information for basic duplicate checking. SHA-256 hashing helps identify identical PDF files.
 
-* Uploaded a regular PDF invoice.
-* Checked whether the application extracted the invoice text.
-* Result: Invoice text was extracted successfully.
+PyPDF extracts text from digital PDFs, while Tesseract OCR is used for scanned pages where normal text extraction does not work.
 
-Test 2: Duplicate invoice
+Regular expressions are used to identify invoice fields and line items in supported layouts.
 
-* Uploaded an invoice and then uploaded the same invoice again.
-* Checked whether the application identified the previously uploaded invoice number.
-* Result: The application displayed “Possible Duplicate”.
+### Known limitations
 
-Test 3: Invoice without an identifiable invoice number
+- The current version uses rule-based extraction rather than an AI extraction model.
+- OCR results may contain mistakes and require verification.
+- Different invoice layouts may not be recognised correctly.
+- Line-item extraction currently supports a limited format.
+- Complex tax calculations, discounts and additional charges are not fully supported.
+- The application does not automatically approve or pay invoices.
+- A clerk must verify invoice details before payment.
 
-* Uploaded an invoice without an identifiable invoice number.
-* Checked how the application handled the missing information.
-* Result: The application displayed “Needs Human Review”.
+## How I checked it works
 
-Test 4: Invoice with a different layout
+I tested the application using more than five invoice PDFs, including different invoice layouts.
 
-* Uploaded a PDF invoice with a different layout.
-* Checked whether the application extracted the available text.
-* Result: [Add the actual result from your test.]
+I checked the following:
 
-Test 5: Invoice with unclear or incomplete information
+- Whether the PDF uploaded successfully.
+- Whether the vendor and invoice number were extracted.
+- Whether invoice dates and due dates were identified.
+- Whether line items were displayed.
+- Whether subtotal, GST and total were calculated.
+- Whether duplicate invoices were detected.
+- Whether missing information and total mismatches were flagged.
+- Whether scanned PDFs could be processed using OCR.
 
-* Uploaded an invoice containing unclear or incomplete information.
-* Checked how the application handled the available text and invoice number.
-* Result: [Add the actual result from your test.]
+### Verification log
 
-Testing summary
+I recorded the results of my tests separately, including extraction errors and cases requiring manual verification.
 
-The five tests helped me check the basic PDF text extraction and invoice number checking features.
+| Test | Invoice type | What I checked |
+|---|---|---|
+| 1 | Digital PDF | Field extraction |
+| 2 | Different PDF layout | Date and line-item extraction |
+| 3 | Additional invoice | Total calculation |
+| 4 | Duplicate invoice | Duplicate detection |
+| 5 | Scanned PDF | OCR extraction |
+| 6 | Additional test invoice | Missing details and validation |
 
-Further testing and improvements are needed for scanned invoices, different supplier formats and more complex invoice details.
+The actual results and any errors observed should be recorded in the verification notes.
 
-Known limitations
+## How I used AI tools
 
-* The application currently extracts text from readable PDFs. It does not include OCR for scanned invoices.
-* It displays extracted text rather than extracting every invoice field separately.
-* Duplicate records are stored in memory and are cleared when the application restarts.
-* It does not automatically approve or process payments.
-* Human verification is still required for unclear or incomplete information.
+I used ChatGPT as a coding assistant to help understand the requirements, develop the Flask application, review the code and troubleshoot implementation issues.
 
-How I used AI tools
+I reviewed and tested the generated code before using it.
 
-I used AI tools to understand technical concepts, explore possible approaches and troubleshoot errors while developing the application.
+The current application does not use an external AI API or an AI model for invoice extraction. It uses regular expressions, PDF text extraction and OCR.
 
-I reviewed the suggestions, made changes to the code and tested the application using five invoice PDF files. I checked the application outputs to understand whether the features were working as expected.
+## What I'd do next with more time
 
-The current application uses Python, Flask, PyPDF and regular expressions for invoice processing. It does not use an AI model to extract invoice fields.
+- Integrate an AI-based invoice extraction model.
+- Improve support for different invoice layouts.
+- Improve OCR accuracy for low-quality scanned documents.
+- Add confidence scores for extracted fields.
+- Improve duplicate detection using vendor, invoice number and invoice amount.
+- Add a clearer clerk review and confirmation workflow.
+- Improve security and validation for real-world use.
+- Deploy the application using a suitable free hosting service.
 
-What I’d do next with more time
+## Demo: <link to a 3–5 minute video>
 
-* Add OCR support to read scanned PDF invoices.
-* Extract important invoice details separately, such as vendor name, invoice number, invoice date and total amount.
-* Improve duplicate detection using additional invoice details.
-* Store invoice records in a database so they remain available after restarting the application.
-* Improve the user interface and display extracted information in a structured format.
-* Add more test cases using different supplier invoice formats.
-* Improve file validation and error handling.
-* Add a clearer human-review process before invoice approval.
+[Add your GitHub repository link here]
 
-Demo: [Add your 3–5 minute demo video link here]
+[Add your 3–5 minute demo video link here]
