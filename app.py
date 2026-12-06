@@ -1,4 +1,3 @@
-
 from flask import Flask, request, render_template_string
 from pypdf import PdfReader
 import re
@@ -10,7 +9,6 @@ import pytesseract
 import pypdfium2 as pdfium
 
 app = Flask(__name__)
-
 db = sqlite3.connect("invoices.db", check_same_thread=False)
 db.execute("""
 CREATE TABLE IF NOT EXISTS invoices
