@@ -1,4 +1,4 @@
-martDocs Invoice Tool: Padma Priya
+SmartDocs Invoice Tool: Padma Priya
 
 The problem, in my words
 
@@ -88,4 +88,3 @@ What I’d do next with more time
 * Add total amount validation.
 * Add a human verification and approval process.
 
-Demo: To be added
