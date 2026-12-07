@@ -81,6 +81,4 @@ As a fresher, I used ChatGPT when I faced difficulties understanding the require
 - Add confidence scores and supplier verification.
 - Improve security and audit logs.
 
-## Demo: <link to a 3–5 minute video>
-
-Add the link to my screen recording demonstrating the working application.
+## Demo: https://drive.google.com/file/d/1QeTT3MYA-Rb2zwiHEzyn08jAqrmoqC8N/view?usp=drivesdk
